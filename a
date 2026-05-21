@@ -1,6 +1,5 @@
 #include <iostream>
 #include <fstream>
-#include <vector>
 #include <string>
 #include <algorithm>
 using namespace std;
@@ -111,13 +110,10 @@ int main()
         return 1;
     }
     
-    vector<int> nums;
-    int x;
-    while (f >> x) nums.push_back(x);
-    
     Node* root = nullptr;
-    for (int val : nums) {
-        addToBST(root, val);
+    int x;
+    while (f >> x) {
+        addToBST(root, x);
     }
     
     Print(root, "Tree before balancing");
