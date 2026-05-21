@@ -48,38 +48,26 @@ void RR(Node*& p)
     p = q;
 }
 
-void LR(Node*& p)
-{
-    RR(p->left);
-    LL(p);
-}
-
 void RL(Node*& p)
 {
     LL(p->right);
     RR(p);
 }
 
-void balans(Node*& Tree)
+void balansRL(Node*& Tree)
 {
     if (!Tree) return;
     
-    balans(Tree->left);
+    balansRL(Tree->left);
+    balansRL(Tree->right);
     
-    if (Height(Tree->right, 0) - Height(Tree->left, 0) == -2) {
-        if (Height(Tree->left->right, 0) - Height(Tree->left->left, 0) <= 0)
-            LL(Tree);
-        else
-            LR(Tree);
-    }
-    else if (Height(Tree->right, 0) - Height(Tree->left, 0) == 2) {
-        if (Height(Tree->right->right, 0) - Height(Tree->right->left, 0) >= 0)
-            RR(Tree);
-        else
+    if (Height(Tree->right, 0) - Height(Tree->left, 0) == 2)
+    {
+        if (Height(Tree->right->left, 0) > Height(Tree->right->right, 0))
+        {
             RL(Tree);
+        }
     }
-    
-    balans(Tree->right);
 }
 
 string getDataStr(int data)
@@ -134,9 +122,9 @@ int main()
     
     Print(root, "Tree before balancing");
     
-    balans(root);
+    balansRL(root);
     
-    Print(root, "Tree after balancing");
+    Print(root, "Tree after RL-rotation");
     
     delTree(root);
     
