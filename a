@@ -1,60 +1,144 @@
 #include <iostream>
-#include <queue>
-
+#include <fstream>
+#include <vector>
+#include <string>
+#include <algorithm>
 using namespace std;
 
-struct TreeNode {
-    int val;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+struct Node
+{
+    int data;
+    Node *left, *right;
+    Node(int val) : data(val), left(nullptr), right(nullptr) {}
 };
 
-void printLevels(TreeNode* root) {
-    if (!root) return;
-    
-    queue<TreeNode*> q;
-    q.push(root);
-    
-    while (!q.empty()) {
-        int levelSize = q.size();
-        
-        for (int i = 0; i < levelSize; i++) {
-            TreeNode* current = q.front();
-            q.pop();
-            
-            cout << current->val;
-            
-            if (i < levelSize - 1) {
-                cout << " ";
-            }
-            
-            if (current->left) {
-                q.push(current->left);
-            }
-            if (current->right) {
-                q.push(current->right);
-            }
-        }
-        
-        if (!q.empty()) {
-            cout << endl;
-        }
+void addToBST(Node*& root, int val)
+{
+    if (!root) {
+        root = new Node(val);
+        return;
     }
+    if (val < root->data)
+        addToBST(root->left, val);
+    else
+        addToBST(root->right, val);
 }
 
-int main() {
-    TreeNode* root = new TreeNode(75);
-    root->left = new TreeNode(67);
-    root->right = new TreeNode(28);
-    root->left->left = new TreeNode(94);
-    root->left->right = new TreeNode(87);
-    root->right->left = new TreeNode(80);
-    root->right->right = new TreeNode(95);
-    root->left->left->left = new TreeNode(48);
-    root->left->left->right = new TreeNode(50);
+int Height(Node* Tree, int height)
+{
+    if (Tree) {
+        height = max(Height(Tree->left, height), Height(Tree->right, height)) + 1;
+    }
+    return height;
+}
+
+void LL(Node*& p)
+{
+    Node* q = p->left;
+    p->left = q->right;
+    q->right = p;
+    p = q;
+}
+
+void RR(Node*& p)
+{
+    Node* q = p->right;
+    p->right = q->left;
+    q->left = p;
+    p = q;
+}
+
+void LR(Node*& p)
+{
+    RR(p->left);
+    LL(p);
+}
+
+void RL(Node*& p)
+{
+    LL(p->right);
+    RR(p);
+}
+
+void balans(Node*& Tree)
+{
+    if (!Tree) return;
     
-    printLevels(root);
+    balans(Tree->left);
+    
+    if (Height(Tree->right, 0) - Height(Tree->left, 0) == -2) {
+        if (Height(Tree->left->right, 0) - Height(Tree->left->left, 0) <= 0)
+            LL(Tree);
+        else
+            LR(Tree);
+    }
+    else if (Height(Tree->right, 0) - Height(Tree->left, 0) == 2) {
+        if (Height(Tree->right->right, 0) - Height(Tree->right->left, 0) >= 0)
+            RR(Tree);
+        else
+            RL(Tree);
+    }
+    
+    balans(Tree->right);
+}
+
+string getDataStr(int data)
+{
+    return to_string(data);
+}
+
+void recPrint(Node* q, string prefix, bool is_left)
+{
+    if (!q) return;
+    recPrint(q->right, prefix + (is_left ? "|    " : "     "), false);
+    cout << prefix << (is_left ? "\\-- " : "/-- ") << getDataStr(q->data) << '\n';
+    recPrint(q->left, prefix + (is_left ? "     " : "|    "), true);
+}
+
+void Print(Node* root, const string& title)
+{
+    cout << "\n=== " << title << " ===\n";
+    if (!root) {
+        cout << "  (empty)\n";
+        return;
+    }
+    if (root->right) recPrint(root->right, "    ", false);
+    cout << "--- " << getDataStr(root->data) << '\n';
+    if (root->left) recPrint(root->left, "    ", true);
+}
+
+void delTree(Node* root)
+{
+    if (!root) return;
+    delTree(root->left);
+    delTree(root->right);
+    delete root;
+}
+
+int main()
+{
+    ifstream f("13 sp1.tst");
+    if (!f) {
+        cout << "File not found\n";
+        return 1;
+    }
+    
+    vector<int> nums;
+    int x;
+    while (f >> x) nums.push_back(x);
+    
+    Node* root = nullptr;
+    for (int val : nums) {
+        addToBST(root, val);
+    }
+    
+    Print(root, "Tree before balancing");
+    
+    balans(root);
+    
+    Print(root, "Tree after balancing");
+    
+    delTree(root);
     
     return 0;
 }
