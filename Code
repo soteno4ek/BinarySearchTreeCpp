@@ -1,0 +1,132 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+struct Node
+{
+    int data;
+    Node* left, * right;
+    Node(int val) : data(val), left(nullptr), right(nullptr) {}
+};
+
+void addToBST(Node*& root, int val)
+{
+    if (!root) {
+        root = new Node(val);
+        return;
+    }
+    if (val < root->data)
+        addToBST(root->left, val);
+    else
+        addToBST(root->right, val);
+}
+
+int Height(Node* Tree)
+{
+    if (!Tree) return 0;
+    return max(Height(Tree->left), Height(Tree->right)) + 1;
+}
+
+void LL(Node*& p)
+{
+    Node* q = p->left;
+    p->left = q->right;
+    q->right = p;
+    p = q;
+}
+
+void RR(Node*& p)
+{
+    Node* q = p->right;
+    p->right = q->left;
+    q->left = p;
+    p = q;
+}
+
+void Balance(Node*& Tree)
+{
+    if (!Tree) return;
+
+    Balance(Tree->left);
+    Balance(Tree->right);
+
+    int balanceFactor = Height(Tree->left) - Height(Tree->right);
+
+    if (balanceFactor > 1)
+    {
+        if (Height(Tree->left->right) > Height(Tree->left->left))
+        {
+            RR(Tree->left);
+        }
+        LL(Tree);
+    }
+    // Правый перекос
+    else if (balanceFactor < -1)
+    {
+        if (Height(Tree->right->left) > Height(Tree->right->right))
+        {
+            LL(Tree->right);
+        }
+        RR(Tree);
+    }
+}
+
+string getDataStr(int data)
+{
+    return to_string(data);
+}
+
+void recPrint(Node* q, string prefix, bool is_left)
+{
+    if (!q) return;
+    recPrint(q->right, prefix + (is_left ? "|    " : "     "), false);
+    cout << prefix << (is_left ? "\\-- " : "/-- ") << getDataStr(q->data) << '\n';
+    recPrint(q->left, prefix + (is_left ? "     " : "|    "), true);
+}
+
+void Print(Node* root, const string& title)
+{
+    cout << "\n=== " << title << " ===\n";
+    if (!root) {
+        cout << "  (empty)\n";
+        return;
+    }
+    if (root->right) recPrint(root->right, "    ", false);
+    cout << "--- " << getDataStr(root->data) << '\n';
+    if (root->left) recPrint(root->left, "    ", true);
+}
+
+void delTree(Node* root)
+{
+    if (!root) return;
+    delTree(root->left);
+    delTree(root->right);
+    delete root;
+}
+
+int main()
+{
+    ifstream f("13 sp1.txt");
+    if (!f) {
+        cout << "File not found! Create 13 sp1.txt with numbers.\n";
+        return 1;
+    }
+
+    Node* root = nullptr;
+    int x;
+    while (f >> x) {
+        addToBST(root, x);
+    }
+
+    Print(root, "Tree before balancing");
+
+    Balance(root);
+
+    Print(root, "Tree after balancing");
+
+    delTree(root);
+
+    return 0;
+}
